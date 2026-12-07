@@ -503,14 +503,18 @@ ENV LANG=C.UTF-8 \
     LANGUAGE=C.UTF-8
 
 # Custom: Install faster-whisper, edge-tts, and ffmpeg for audio TTS/STT pipelines
+# Pin av<19: PyAV 19 removed the metadata_errors kwarg that faster-whisper 1.2.1 still passes
+# to av.open() → every STT call dies with "TypeError: open() got an unexpected keyword
+# argument 'metadata_errors'". Unpinned pip picks av 19.0.2, so the pin is required.
+
 RUN --mount=type=cache,id=openclaw-bookworm-apt-cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=openclaw-bookworm-apt-lists,target=/var/lib/apt,sharing=locked \
     apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pip ffmpeg && \
     pip3 install --prefer-binary --break-system-packages \
-      --target=/usr/local/lib/faster-whisper faster-whisper && \
+      --target=/usr/local/lib/faster-whisper faster-whisper "av<19" && \
     pip3 install --prefer-binary --break-system-packages \
-      faster-whisper && \
+      faster-whisper "av<19" && \
     pip3 install --prefer-binary --break-system-packages \
       --target=/home/node/.openclaw/edge-tts-lib edge-tts && \
     pip3 install --prefer-binary --break-system-packages \
